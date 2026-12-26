@@ -1,4 +1,5 @@
-import { getDishImage, spiceLabel } from '../lib/images'
+import { useEffect, useState } from 'react'
+import { getDishCategoryMeta, resolveDishImage, spiceLabel } from '../lib/images'
 import type { Dish } from '../types'
 import { AllergenBadge } from './AllergenBadge'
 
@@ -7,6 +8,7 @@ interface Props {
   quantityInCart: number
   isSaved: boolean
   userAllergens: string[]
+  variantIndex?: number
   onAdd: (dish: Dish) => void
   onUpdateQty: (dishId: string, qty: number) => void
   onToggleSave: (dish: Dish) => void
@@ -33,11 +35,25 @@ export function DishCard({
   quantityInCart,
   isSaved,
   userAllergens,
+  variantIndex,
   onAdd,
   onUpdateQty,
   onToggleSave,
 }: Props) {
   const inCart = quantityInCart > 0
+  const imageSrc = resolveDishImage(dish, variantIndex)
+  const categoryFallback = getDishCategoryMeta(dish.name)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
+
+  useEffect(() => {
+    // Reset only when this card's resolved URL changes (keeps cards fully independent).
+    setFailedSrc((prev) => (prev === imageSrc ? prev : null))
+    setLoadedSrc((prev) => (prev === imageSrc ? prev : null))
+  }, [imageSrc])
+
+  const showFallback = !imageSrc || failedSrc === imageSrc
+  const isLoaded = Boolean(imageSrc && loadedSrc === imageSrc)
 
   return (
     <article
@@ -45,16 +61,53 @@ export function DishCard({
         inCart ? 'border-[#174D3A] ring-1 ring-[#174D3A]/15' : 'border-[#E8E6DF]'
       }`}
     >
-      <div className="relative h-44 bg-[#F3EFE6] overflow-hidden">
-        <img
-          src={getDishImage(dish.name, dish.id)}
-          alt={dish.name}
-          loading="lazy"
-          className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300"
-          onError={(e) => {
-            ;(e.currentTarget as HTMLImageElement).style.display = 'none'
-          }}
-        />
+      <div
+        className="relative h-44 overflow-hidden shrink-0"
+        style={{ backgroundColor: categoryFallback.bg }}
+      >
+        {showFallback ? (
+          <div
+            role="img"
+            aria-label={`${dish.name} (${categoryFallback.label})`}
+            className="w-full h-full flex flex-col items-center justify-center gap-1.5 select-none"
+            style={{ backgroundColor: categoryFallback.bg, color: categoryFallback.fg }}
+          >
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center border shadow-xs bg-white/80"
+              style={{ borderColor: `${categoryFallback.accent}40` }}
+            >
+              <span
+                className="material-symbols-outlined filled text-[26px]"
+                style={{ color: categoryFallback.accent }}
+              >
+                {categoryFallback.icon}
+              </span>
+            </div>
+            <span className="text-[11px] font-semibold tracking-wide opacity-85">
+              {categoryFallback.label}
+            </span>
+          </div>
+        ) : (
+          <>
+            {!isLoaded && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 animate-pulse"
+                style={{ backgroundColor: categoryFallback.bg }}
+              />
+            )}
+            <img
+              src={imageSrc}
+              alt={dish.name}
+              loading="lazy"
+              onLoad={() => setLoadedSrc(imageSrc)}
+              onError={() => setFailedSrc(imageSrc)}
+              className={`w-full h-full object-cover hover:scale-[1.03] transition-all duration-300 ${
+                isLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          </>
+        )}
         <button
           type="button"
           onClick={() => onToggleSave(dish)}

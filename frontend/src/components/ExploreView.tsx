@@ -199,10 +199,11 @@ export function ExploreView({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {menuDishes.map((dish) => (
+            {menuDishes.map((dish, idx) => (
               <DishCard
                 key={dish.id}
                 dish={dish}
+                variantIndex={idx}
                 quantityInCart={cartQtyByDish[dish.id] || 0}
                 isSaved={savedIds.has(dish.id)}
                 userAllergens={userAllergens}
@@ -346,10 +347,11 @@ export function ExploreView({
                   {(classified.exact_matches.length > 0
                     ? classified.exact_matches
                     : classified.similar_alternatives
-                  ).map((dish) => (
+                  ).map((dish, idx) => (
                     <DishCard
                       key={dish.id}
                       dish={dish}
+                      variantIndex={idx}
                       quantityInCart={cartQtyByDish[dish.id] || 0}
                       isSaved={savedIds.has(dish.id)}
                       userAllergens={userAllergens}

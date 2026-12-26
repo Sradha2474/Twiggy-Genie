@@ -1,0 +1,378 @@
+{
+  "Aloo Paratha": {
+    "slug": "aloo-paratha",
+    "file": "/images/dishes/aloo-paratha.jpg",
+    "title": "Paratha",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Paratha",
+    "bytes": 27715
+  },
+  "Bhel Puri": {
+    "slug": "bhel-puri",
+    "file": "/images/dishes/bhel-puri.jpg",
+    "title": "File:Indian cuisine-Chaat-Bhelpuri-03.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Indian_cuisine-Chaat-Bhelpuri-03.jpg",
+    "bytes": 115977
+  },
+  "Butter Chicken": {
+    "slug": "butter-chicken",
+    "file": "/images/dishes/butter-chicken.jpg",
+    "title": "Butter chicken",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Butter_chicken",
+    "bytes": 57736
+  },
+  "Chettinad Chicken": {
+    "slug": "chettinad-chicken",
+    "file": "/images/dishes/chettinad-chicken.jpg",
+    "title": "Chicken Chettinad",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Chicken_Chettinad",
+    "bytes": 56099
+  },
+  "Chicken Kathi Roll": {
+    "slug": "chicken-kathi-roll",
+    "file": "/images/dishes/chicken-kathi-roll.jpg",
+    "title": "Kathi roll",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Kathi_roll",
+    "bytes": 19517
+  },
+  "Chilli Paneer": {
+    "slug": "chilli-paneer",
+    "file": "/images/dishes/chilli-paneer.jpg",
+    "title": "File:Chicken Tikka Masala and Kadai Paneer.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Chicken_Tikka_Masala_and_Kadai_Paneer.jpg",
+    "bytes": 256947
+  },
+  "Chocolate Brownie": {
+    "slug": "chocolate-brownie",
+    "file": "/images/dishes/chocolate-brownie.jpg",
+    "title": "Chocolate brownie",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Chocolate_brownie",
+    "bytes": 23484
+  },
+  "Chole Bhature": {
+    "slug": "chole-bhature",
+    "file": "/images/dishes/chole-bhature.jpg",
+    "title": "Chole bhature",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Chole_bhature",
+    "bytes": 16614
+  },
+  "Crab Masala": {
+    "slug": "crab-masala",
+    "file": "/images/dishes/crab-masala.jpg",
+    "title": "Crab curry",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Crab_curry",
+    "bytes": 23191
+  },
+  "Dabeli": {
+    "slug": "dabeli",
+    "file": "/images/dishes/dabeli.jpg",
+    "title": "Dabeli",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Dabeli",
+    "bytes": 32515
+  },
+  "Dal Makhani": {
+    "slug": "dal-makhani",
+    "file": "/images/dishes/dal-makhani.jpg",
+    "title": "Dal makhani",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Dal_makhani",
+    "bytes": 21883
+  },
+  "Egg Biryani": {
+    "slug": "egg-biryani",
+    "file": "/images/dishes/egg-biryani.jpg",
+    "title": "File:An Egg Biryani.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:An_Egg_Biryani.jpg",
+    "bytes": 120729
+  },
+  "Egg Fried Rice": {
+    "slug": "egg-fried-rice",
+    "file": "/images/dishes/egg-fried-rice.jpg",
+    "title": "Fried rice",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Fried_rice",
+    "bytes": 23708
+  },
+  "Fish Fry": {
+    "slug": "fish-fry",
+    "file": "/images/dishes/fish-fry.jpg",
+    "title": "Fish fry",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Fish_fry",
+    "bytes": 29953
+  },
+  "Gulab Jamun": {
+    "slug": "gulab-jamun",
+    "file": "/images/dishes/gulab-jamun.jpg",
+    "title": "Gulab jamun",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Gulab_jamun",
+    "bytes": 23358
+  },
+  "Hyderabadi Chicken Biryani": {
+    "slug": "hyderabadi-chicken-biryani",
+    "file": "/images/dishes/hyderabadi-chicken-biryani.jpg",
+    "title": "Hyderabadi biryani",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Hyderabadi_biryani",
+    "bytes": 36562
+  },
+  "Idli Sambar": {
+    "slug": "idli-sambar",
+    "file": "/images/dishes/idli-sambar.jpg",
+    "title": "Idli",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Idli",
+    "bytes": 33005
+  },
+  "Jeera Rice": {
+    "slug": "jeera-rice",
+    "file": "/images/dishes/jeera-rice.jpg",
+    "title": "Jeera bhaat",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Jeera_bhaat",
+    "bytes": 18038
+  },
+  "Kadai Paneer": {
+    "slug": "kadai-paneer",
+    "file": "/images/dishes/kadai-paneer.jpg",
+    "title": "Kadai paneer",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Kadai_paneer",
+    "bytes": 52442
+  },
+  "Kung Pao Chicken": {
+    "slug": "kung-pao-chicken",
+    "file": "/images/dishes/kung-pao-chicken.jpg",
+    "title": "Kung Pao chicken",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Kung_Pao_chicken",
+    "bytes": 25713
+  },
+  "Lemon Rice": {
+    "slug": "lemon-rice",
+    "file": "/images/dishes/lemon-rice.jpg",
+    "title": "Chitranna",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Chitranna",
+    "bytes": 24438
+  },
+  "Masala Dosa": {
+    "slug": "masala-dosa",
+    "file": "/images/dishes/masala-dosa.jpg",
+    "title": "Masala dosa",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Masala_dosa",
+    "bytes": 30871
+  },
+  "Medu Vada": {
+    "slug": "medu-vada",
+    "file": "/images/dishes/medu-vada.jpg",
+    "title": "File:Aesthetic Medu Vadai.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Aesthetic_Medu_Vadai.jpg",
+    "bytes": 100235
+  },
+  "Millet Khichdi": {
+    "slug": "millet-khichdi",
+    "file": "/images/dishes/millet-khichdi.jpg",
+    "title": "Khichdi",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Khichdi",
+    "bytes": 29491
+  },
+  "Mutton Biryani": {
+    "slug": "mutton-biryani",
+    "file": "/images/dishes/mutton-biryani.jpg",
+    "title": "Biryani",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Biryani",
+    "bytes": 31403
+  },
+  "Mysore Masala Dosa": {
+    "slug": "mysore-masala-dosa",
+    "file": "/images/dishes/mysore-masala-dosa.jpg",
+    "title": "Masala dosa",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Masala_dosa",
+    "bytes": 30871
+  },
+  "Paneer Biryani": {
+    "slug": "paneer-biryani",
+    "file": "/images/dishes/paneer-biryani.jpg",
+    "title": "Biryani",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Biryani",
+    "bytes": 31403
+  },
+  "Paneer Butter Masala": {
+    "slug": "paneer-butter-masala",
+    "file": "/images/dishes/paneer-butter-masala.jpg",
+    "title": "File:Paneer Makhani - Mohali 2016-08-07 9114.JPG",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Paneer_Makhani_-_Mohali_2016-08-07_9114.JPG",
+    "bytes": 171840
+  },
+  "Paneer Tikka Salad": {
+    "slug": "paneer-tikka-salad",
+    "file": "/images/dishes/paneer-tikka-salad.jpg",
+    "title": "Paneer tikka",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Paneer_tikka",
+    "bytes": 35678
+  },
+  "Pani Puri": {
+    "slug": "pani-puri",
+    "file": "/images/dishes/pani-puri.jpg",
+    "title": "File:Crispy Pani Puri.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Crispy_Pani_Puri.jpg",
+    "bytes": 242498
+  },
+  "Pav Bhaji": {
+    "slug": "pav-bhaji",
+    "file": "/images/dishes/pav-bhaji.jpg",
+    "title": "Pav bhaji",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Pav_bhaji",
+    "bytes": 32659
+  },
+  "Peanut Chikki": {
+    "slug": "peanut-chikki",
+    "file": "/images/dishes/peanut-chikki.jpg",
+    "title": "Chikki",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Chikki",
+    "bytes": 22573
+  },
+  "Prawn Curry": {
+    "slug": "prawn-curry",
+    "file": "/images/dishes/prawn-curry.jpg",
+    "title": "Shrimp curry",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Shrimp_curry",
+    "bytes": 33495
+  },
+  "Quinoa Salad": {
+    "slug": "quinoa-salad",
+    "file": "/images/dishes/quinoa-salad.jpg",
+    "title": "File:Healthy quinoa salad with dried fruit.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Healthy_quinoa_salad_with_dried_fruit.jpg",
+    "bytes": 110163
+  },
+  "Rasmalai": {
+    "slug": "rasmalai",
+    "file": "/images/dishes/rasmalai.jpg",
+    "title": "Ras malai",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Ras_malai",
+    "bytes": 28749
+  },
+  "Rava Upma": {
+    "slug": "rava-upma",
+    "file": "/images/dishes/rava-upma.jpg",
+    "title": "Upma",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Upma",
+    "bytes": 19854
+  },
+  "Rogan Josh": {
+    "slug": "rogan-josh",
+    "file": "/images/dishes/rogan-josh.jpg",
+    "title": "Rogan josh",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Rogan_josh",
+    "bytes": 29017
+  },
+  "Schezwan Fried Rice": {
+    "slug": "schezwan-fried-rice",
+    "file": "/images/dishes/schezwan-fried-rice.jpg",
+    "title": "File:Fried Rice with Vegetables, Aug 2024.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Fried_Rice_with_Vegetables,_Aug_2024.jpg",
+    "bytes": 120147
+  },
+  "Sprouts Chaat": {
+    "slug": "sprouts-chaat",
+    "file": "/images/dishes/sprouts-chaat.jpg",
+    "title": "Chaat",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Chaat",
+    "bytes": 22839
+  },
+  "Vada Pav": {
+    "slug": "vada-pav",
+    "file": "/images/dishes/vada-pav.jpg",
+    "title": "File:Crunchy Crispy Vada pav.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Crunchy_Crispy_Vada_pav.jpg",
+    "bytes": 122299
+  },
+  "Veg Dum Biryani": {
+    "slug": "veg-dum-biryani",
+    "file": "/images/dishes/veg-dum-biryani.jpg",
+    "title": "Biryani",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Biryani",
+    "bytes": 31403
+  },
+  "Veg Hakka Noodles": {
+    "slug": "veg-hakka-noodles",
+    "file": "/images/dishes/veg-hakka-noodles.jpg",
+    "title": "File:Chow Mien, Noodles Veg.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Chow_Mien,_Noodles_Veg.jpg",
+    "bytes": 167558
+  },
+  "Veg Manchurian": {
+    "slug": "veg-manchurian",
+    "file": "/images/dishes/veg-manchurian.jpg",
+    "title": "Manchurian (dish)",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Manchurian_(dish)",
+    "bytes": 21462
+  },
+  "Veg Thali": {
+    "slug": "veg-thali",
+    "file": "/images/dishes/veg-thali.jpg",
+    "title": "Thali",
+    "source": "wikipedia_summary",
+    "page_url": "https://en.wikipedia.org/wiki/Thali",
+    "bytes": 27809
+  },
+  "Veg Thali (Coastal)": {
+    "slug": "veg-thali-coastal",
+    "file": "/images/dishes/veg-thali-coastal.jpg",
+    "title": "File:A Thali, famous South Indian meal served on a banana leaf.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:A_Thali,_famous_South_Indian_meal_served_on_a_banana_leaf.jpg",
+    "bytes": 172863
+  },
+  "Grilled Chicken Bowl": {
+    "slug": "grilled-chicken-bowl",
+    "file": "/images/dishes/grilled-chicken-bowl.jpg",
+    "title": "File:Avgolemono Soup and Grilled Chicken and Mango Salad.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Avgolemono_Soup_and_Grilled_Chicken_and_Mango_Salad.jpg",
+    "bytes": 80476
+  },
+  "Fruit Custard": {
+    "slug": "fruit-custard",
+    "file": "/images/dishes/fruit-custard.jpg",
+    "title": "File:Mango Custard-Puri Odisha-IMG 1041.jpg",
+    "source": "wikimedia_commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Mango_Custard-Puri_Odisha-IMG_1041.jpg",
+    "bytes": 93065
+  }
+}

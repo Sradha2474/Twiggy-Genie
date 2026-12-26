@@ -1,4 +1,4 @@
-import { getDishImage } from '../lib/images'
+import { getDishCategoryMeta, getDishImage } from '../lib/images'
 import type { Order, OrderStatus } from '../types'
 
 interface Props {
@@ -152,16 +152,34 @@ export function OrderHistoryView({ orders, loading, onAdvance, onCancel, onReord
                 )}
 
                 <div className="divide-y divide-[#E8E6DF]">
-                  {order.items.map((item) => (
+                  {order.items.map((item) => {
+                    const thumb = getDishImage(item.dish_name, item.dish_id)
+                    const fallback = getDishCategoryMeta(item.dish_name)
+                    return (
                     <div key={item.dish_id} className="py-2.5 flex items-center gap-3">
-                      <img
-                        src={getDishImage(item.dish_name, item.dish_id)}
-                        alt={item.dish_name}
-                        className="w-11 h-11 rounded-lg object-cover bg-[#F2F0E9] shrink-0"
-                        onError={(e) => {
-                          ;(e.currentTarget as HTMLImageElement).style.display = 'none'
-                        }}
-                      />
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt={item.dish_name}
+                          className="w-11 h-11 rounded-lg object-cover bg-[#F2F0E9] shrink-0"
+                          onError={(e) => {
+                            ;(e.currentTarget as HTMLImageElement).style.display = 'none'
+                          }}
+                        />
+                      ) : (
+                        <div
+                          className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: fallback.bg }}
+                          title={fallback.label}
+                        >
+                          <span
+                            className="material-symbols-outlined filled text-[18px]"
+                            style={{ color: fallback.accent }}
+                          >
+                            {fallback.icon}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <p className="text-[13.5px] font-medium text-[#202522] truncate">
                           {item.quantity} × {item.dish_name}
@@ -174,7 +192,8 @@ export function OrderHistoryView({ orders, loading, onAdvance, onCancel, onReord
                         ₹{item.line_total_inr}
                       </span>
                     </div>
-                  ))}
+                    )
+                  })}
                 </div>
 
                 <div className="pt-3 border-t border-[#E8E6DF] flex flex-wrap items-center justify-between gap-3">

@@ -96,6 +96,19 @@ export default function App() {
     () => localStorage.getItem('twiggy_sidebar_collapsed') === 'true'
   )
   const [isResizing, setIsResizing] = useState(false)
+
+  // Resizable & slideable/collapsible desktop right Cart panel (persisted in localStorage)
+  const CART_DEFAULT = 300
+  const CART_MIN = 250
+  const CART_MAX = 460
+  const [cartWidth, setCartWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('twiggy_cart_width'))
+    return saved >= CART_MIN && saved <= CART_MAX ? saved : CART_DEFAULT
+  })
+  const [cartCollapsed, setCartCollapsed] = useState<boolean>(
+    () => localStorage.getItem('twiggy_cart_collapsed') === 'true'
+  )
+  const [isResizingCart, setIsResizingCart] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -126,6 +139,39 @@ export default function App() {
     setSidebarCollapsed((prev) => {
       const next = !prev
       localStorage.setItem('twiggy_sidebar_collapsed', String(next))
+      return next
+    })
+  }
+
+  useEffect(() => {
+    if (!isResizingCart) return
+    const handleMove = (e: MouseEvent) => {
+      const next = window.innerWidth - e.clientX
+      const clamped = Math.min(CART_MAX, Math.max(CART_MIN, next))
+      setCartWidth(clamped)
+      setCartCollapsed(false)
+    }
+    const handleUp = () => {
+      setIsResizingCart(false)
+      localStorage.setItem('twiggy_cart_width', String(cartWidth))
+      localStorage.setItem('twiggy_cart_collapsed', 'false')
+    }
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'col-resize'
+    window.addEventListener('mousemove', handleMove)
+    window.addEventListener('mouseup', handleUp)
+    return () => {
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+      window.removeEventListener('mousemove', handleMove)
+      window.removeEventListener('mouseup', handleUp)
+    }
+  }, [isResizingCart, cartWidth])
+
+  const toggleCartCollapse = () => {
+    setCartCollapsed((prev) => {
+      const next = !prev
+      localStorage.setItem('twiggy_cart_collapsed', String(next))
       return next
     })
   }
@@ -984,6 +1030,23 @@ export default function App() {
                 </span>
               )}
             </button>
+            {cartCollapsed && (
+              <button
+                type="button"
+                onClick={toggleCartCollapse}
+                title="Open cart panel"
+                aria-label="Open cart panel"
+                className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white border border-[#EAE7DF] hover:border-[#174D3A] text-[12.5px] font-semibold text-[#174D3A] cursor-pointer transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">shopping_cart</span>
+                <span>Cart</span>
+                {(cart?.item_count || 0) > 0 && (
+                  <span className="min-w-4.5 h-4.5 px-1 rounded-full bg-[#F47A38] text-white text-[10.5px] font-bold flex items-center justify-center tabular-nums">
+                    {cart?.item_count}
+                  </span>
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setProfileOpen(true)}
@@ -1287,10 +1350,11 @@ export default function App() {
                             </p>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                            {turn.recommendations.map((dish) => (
+                            {turn.recommendations.map((dish, idx) => (
                               <DishCard
                                 key={dish.id}
                                 dish={dish}
+                                variantIndex={idx}
                                 quantityInCart={cartQtyByDish[dish.id] || 0}
                                 isSaved={savedIds.has(dish.id)}
                                 userAllergens={user.allergens}
@@ -1366,17 +1430,43 @@ export default function App() {
         </footer>
       </div>
 
-      {/* Desktop Right Persistent Cart (compact 300px so conversation stays primary) */}
-      <div className="hidden lg:block w-[300px] shrink-0 h-full">
-        <CartPanel
-          cart={cart}
-          updatedByGenie={cartUpdatedByGenie}
-          loading={previewLoading}
-          onUpdateQty={handleUpdateQty}
-          onClear={handleClearCart}
-          onCheckout={handleOpenCheckout}
-          onStartGroup={handleStartGroupFromCart}
-        />
+      {/* Desktop Right Persistent Cart — drag left edge to resize or slide closed */}
+      <div
+        className={`hidden lg:flex shrink-0 h-full relative overflow-hidden ${
+          isResizingCart ? '' : 'transition-[width] duration-200 ease-out'
+        }`}
+        style={{ width: cartCollapsed ? 0 : cartWidth }}
+      >
+        {!cartCollapsed && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize cart panel"
+            title="Drag to resize cart (double-click to reset)"
+            onMouseDown={() => setIsResizingCart(true)}
+            onDoubleClick={() => {
+              setCartCollapsed(false)
+              setCartWidth(CART_DEFAULT)
+              localStorage.setItem('twiggy_cart_width', String(CART_DEFAULT))
+              localStorage.setItem('twiggy_cart_collapsed', 'false')
+            }}
+            className={`w-1.5 cursor-col-resize absolute top-0 left-0 h-full z-20 transition-colors ${
+              isResizingCart ? 'bg-[#F47A38]/80' : 'hover:bg-[#F47A38]/55'
+            }`}
+          />
+        )}
+        <div className="h-full w-full shrink-0" style={{ minWidth: cartCollapsed ? 0 : CART_MIN }}>
+          <CartPanel
+            cart={cart}
+            updatedByGenie={cartUpdatedByGenie}
+            loading={previewLoading}
+            onUpdateQty={handleUpdateQty}
+            onClear={handleClearCart}
+            onCheckout={handleOpenCheckout}
+            onStartGroup={handleStartGroupFromCart}
+            onCollapseDesktop={toggleCartCollapse}
+          />
+        </div>
       </div>
 
       {/* Mobile Cart Drawer */}

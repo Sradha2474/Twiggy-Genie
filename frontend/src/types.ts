@@ -75,6 +75,7 @@ export interface Dish {
   allergen_conflicts: string[]
   cross_contact_verified: boolean
   allergen_state?: AllergenState
+  image_url?: string | null
 }
 
 export interface CartItem {

@@ -1,4 +1,4 @@
-import { getDishImage, getRestaurantImage } from '../lib/images'
+import { getDishCategoryMeta, getDishImage, getRestaurantImage } from '../lib/images'
 import type { Cart } from '../types'
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   onCheckout: () => void
   onStartGroup?: () => void
   onCloseMobile?: () => void
+  onCollapseDesktop?: () => void
 }
 
 export function CartPanel({
@@ -21,6 +22,7 @@ export function CartPanel({
   onCheckout,
   onStartGroup,
   onCloseMobile,
+  onCollapseDesktop,
 }: Props) {
   const items = cart?.items || []
   const count = cart?.item_count || 0
@@ -57,6 +59,17 @@ export function CartPanel({
             <span className="text-[10.5px] font-semibold bg-[#E7F0EC] text-[#113A2B] px-2 py-0.5 rounded-full">
               Genie
             </span>
+          )}
+          {onCollapseDesktop && (
+            <button
+              type="button"
+              onClick={onCollapseDesktop}
+              title="Slide cart closed"
+              aria-label="Collapse cart panel"
+              className="hidden lg:flex w-7 h-7 rounded-lg hover:bg-[#EAE7DF] items-center justify-center text-[#5A615C] hover:text-[#174D3A] cursor-pointer transition-colors"
+            >
+              <span className="material-symbols-outlined text-[18px]">right_panel_close</span>
+            </button>
           )}
           {onCloseMobile && (
             <button
@@ -123,16 +136,34 @@ export function CartPanel({
 
             {/* Items */}
             <div className="space-y-3">
-              {items.map((item) => (
+              {items.map((item) => {
+                const thumb = getDishImage(item.name, item.dish_id)
+                const fallback = getDishCategoryMeta(item.name)
+                return (
                 <div key={item.dish_id} className="flex items-center gap-3">
-                  <img
-                    src={getDishImage(item.name, item.dish_id)}
-                    alt={item.name}
-                    className="w-12 h-12 rounded-xl object-cover bg-[#F2F0E9] shrink-0"
-                    onError={(e) => {
-                      ;(e.currentTarget as HTMLImageElement).style.display = 'none'
-                    }}
-                  />
+                  {thumb ? (
+                    <img
+                      src={thumb}
+                      alt={item.name}
+                      className="w-12 h-12 rounded-xl object-cover bg-[#F2F0E9] shrink-0"
+                      onError={(e) => {
+                        ;(e.currentTarget as HTMLImageElement).style.display = 'none'
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: fallback.bg }}
+                      title={fallback.label}
+                    >
+                      <span
+                        className="material-symbols-outlined filled text-[20px]"
+                        style={{ color: fallback.accent }}
+                      >
+                        {fallback.icon}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-semibold text-[#202522] truncate">{item.name}</p>
                     <div className="flex items-center justify-between gap-2 mt-1.5">
@@ -171,7 +202,8 @@ export function CartPanel({
                     </div>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
 
             {/* Order Summary */}

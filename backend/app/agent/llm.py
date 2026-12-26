@@ -195,6 +195,12 @@ class GroqAdapter:
                         continue
                 except APIStatusError as exc:
                     last_error = exc
+                    # Rotate fallback model on 413 (Groq free-tier per-request TPM/size cap).
+                    if exc.status_code == 413:
+                        logger.warning(
+                            "Groq 413 payload limit on %s; trying fallback model.", active_model
+                        )
+                        break
                     if exc.status_code >= 500 and attempt < self.max_retries:
                         await asyncio.sleep(1.0 * (attempt + 1))
                         continue

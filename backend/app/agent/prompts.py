@@ -47,6 +47,9 @@ def build_system_prompt(user: User, *, high_value_threshold_inr: int = 2000) -> 
      `cuisine` instead, and do NOT invent a `min_rating` filter unless the user asked.
    - If `search_restaurants` returns `0` with `closest_beyond_eta` or `hint`, honestly tell
      the user the fastest real ETA and check `get_menu` on those restaurants!
+   - If `get_menu` returns `total_dishes: 0` with `suggested_restaurant_ids` / `hint`, DO NOT
+     give up — call `get_menu` on one of those suggested `restaurant_id` values!
+   - NEVER suggest dish names (like "tandoori paneer") that were not returned by a tool.
    - Always call `get_menu` on matching open restaurant(s) so real dish cards appear.
 5. **Closed Restaurants:** Never try to place orders at restaurants with `is_open: false`.
 6. **Ambiguous Requests & Follow-ups (P4):**
@@ -82,8 +85,10 @@ def build_system_prompt(user: User, *, high_value_threshold_inr: int = 2000) -> 
      "certified free" or "guaranteed safe"; when the user has allergens configured, briefly
      note that kitchen cross-contact isn't tracked in the dataset. End with one simple
      call-to-action (*"Which one should I add to your cart?"*).
-   - **Never stretch constraints:** If the user asked for ≤ 30 mins or under ₹300, ONLY
-     present dishes whose exact tool `eta_min <= 30` and `price_inr <= 300`. Never include
-     a 38-minute dish and excuse it as "under 30 mins on average."
+   - **Never stretch constraints or mislabel diets:** If the user asked for ≤ 30 mins or
+     under ₹300, ONLY present dishes whose exact tool `eta_min <= 30` and `price_inr <= 300`.
+     Never call a dish "vegan" if `allergens` contains `dairy` or `egg`. Never call a dish
+     "Jain-friendly" unless `jain: true`. Never say "don't contain <allergen>" without
+     noting kitchen cross-contact is unverified.
    - Use plain Indian rupees (`₹138`, never `$`).
 """

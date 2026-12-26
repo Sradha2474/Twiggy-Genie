@@ -1,0 +1,192 @@
+{
+  "total_cases": 15,
+  "passed": 15,
+  "failed": 0,
+  "dataset_summary": {
+    "total_restaurants": 120,
+    "open_restaurants": 111,
+    "total_dishes": 3000,
+    "open_by_city": {
+      "Bengaluru": 18,
+      "Chennai": 19,
+      "Delhi": 18,
+      "Hyderabad": 19,
+      "Mumbai": 18,
+      "Pune": 19
+    }
+  },
+  "cases": [
+    {
+      "id": "QA-01",
+      "category": "Exact dish search",
+      "prompt": "Find Veg Dum Biryani",
+      "records": [
+        "D0080",
+        "R004"
+      ],
+      "expected": "Exact match at Royal Corner 4 (₹343).",
+      "actual": "Found D0080 at R004 (open=True).",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-02",
+      "category": "Misspelled dish search",
+      "prompt": "Find huka noodels",
+      "records": [
+        "_normalize_query"
+      ],
+      "expected": "Normalizes to 'hakka noodles'.",
+      "actual": "Normalized to 'hakka noodles'.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-03",
+      "category": "Repeated characters & alias",
+      "prompt": "Find daaaalll makhani",
+      "records": [
+        "_normalize_query",
+        "Dal Makhani"
+      ],
+      "expected": "Normalizes to 'dal makhani'.",
+      "actual": "Normalized to 'dal makhani'.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-04",
+      "category": "Unavailable dish honesty",
+      "prompt": "Find plain dal roti",
+      "records": [
+        "roti (0 rows)",
+        "alias_synonyms"
+      ],
+      "expected": "Reports 0 roti rows & suggests real alternatives (paratha, dal makhani).",
+      "actual": "roti_count=0, aliases=['paratha', 'bhature', 'dosa', 'dal makhani', 'khichdi', 'sambar', 'aloo paratha'].",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-05",
+      "category": "City-scoped dish coverage",
+      "prompt": "Find aloo paratha",
+      "records": [
+        "Aloo Paratha (45 rows)"
+      ],
+      "expected": "Open only in Bengaluru, Delhi, and Pune.",
+      "actual": "Open cities: ['Bengaluru', 'Delhi', 'Pune'].",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-06",
+      "category": "Budget boundary",
+      "prompt": "Find veg biryani under ₹343",
+      "records": [
+        "D0080"
+      ],
+      "expected": "Includes D0080 at ₹343.",
+      "actual": "price=343 <= budget.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-07",
+      "category": "ETA boundary (within 30m)",
+      "prompt": "Find Veg Dum Biryani within 30 minutes in Hyderabad",
+      "records": [
+        "D2477",
+        "R100"
+      ],
+      "expected": "Includes D2477 (prep+travel ETA <= 30).",
+      "actual": "ETA at Masala Point 100 = 28 mins.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-07B",
+      "category": "ETA boundary (excludes > 30m)",
+      "prompt": "Find dish at Royal Corner 4 within 30 minutes",
+      "records": [
+        "D0080",
+        "R004"
+      ],
+      "expected": "Excludes D0080 because ETA (40m) > 30.",
+      "actual": "Computed ETA = 40 mins (excluded=True).",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-08",
+      "category": "Dietary guardrail (veg vs egg)",
+      "prompt": "Add Egg Fried Rice as a veg user",
+      "records": [
+        "D0056"
+      ],
+      "expected": "Blocked with DIET_VIOLATION.",
+      "actual": "is_dish_allowed_for_diet('veg', 'egg', False) = False.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-09",
+      "category": "Allergen conflict (contains)",
+      "prompt": "Order Lemon Rice (Regular) with peanut allergy",
+      "records": [
+        "D0010"
+      ],
+      "expected": "status='contains' blocks dish.",
+      "actual": "status='contains'.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-10",
+      "category": "Missing allergen / cross-contact gap",
+      "prompt": "Check safety of Mysore Masala Dosa (allergens=[])",
+      "records": [
+        "D0001"
+      ],
+      "expected": "Reports cross_contact_unverified (never claims verified safe).",
+      "actual": "status='cross_contact_unverified'.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-11",
+      "category": "Closed restaurant blocked",
+      "prompt": "Order Dabeli from Spice Junction 13",
+      "records": [
+        "R013",
+        "D0301"
+      ],
+      "expected": "Restaurant flagged is_open=False; cannot accept orders.",
+      "actual": "R013 is_open=False.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-12",
+      "category": "Single-restaurant mismatch",
+      "prompt": "Add Medu Vada (R010) with R004 in cart",
+      "records": [
+        "R004",
+        "R010"
+      ],
+      "expected": "Cart hash differs & REST/MCP raises RESTAURANT_MISMATCH.",
+      "actual": "hash_r1 != hash_r2 -> True.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-13",
+      "category": "Preview confirmation invalidation",
+      "prompt": "Change quantity after preview_order",
+      "records": [
+        "compute_cart_hash"
+      ],
+      "expected": "Cart hash changes, invalidating stale confirmation_id.",
+      "actual": "h_qty1 != h_qty2 -> True.",
+      "status": "PASS"
+    },
+    {
+      "id": "QA-14",
+      "category": "High-value guard (> ₹2,000)",
+      "prompt": "Place order totaling ₹2,001",
+      "records": [
+        "requires_high_value_confirmation"
+      ],
+      "expected": "Requires second explicit confirmation above ₹2,000.",
+      "actual": "2000->False, 2001->True.",
+      "status": "PASS"
+    }
+  ]
+}

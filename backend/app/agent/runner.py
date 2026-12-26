@@ -181,7 +181,7 @@ def _compact_for_llm(tool_name: str, data: Any, is_error: bool) -> Any:
 
     if tool_name == "get_menu":
         rest = data.get("restaurant") or {}
-        return {
+        compact_menu: dict[str, Any] = {
             "restaurant": {
                 "id": rest.get("id"),
                 "name": rest.get("name"),
@@ -190,8 +190,7 @@ def _compact_for_llm(tool_name: str, data: Any, is_error: bool) -> Any:
                 "description": rest.get("description"),
             },
             "total_dishes": data.get("total_dishes", 0),
-            "allergen_disclaimer": data.get("allergen_disclaimer", ""),
-            "security_notice": data.get("security_notice", ""),
+            "cross_contact_verified": False,
             "dishes": [
                 {
                     "id": d.get("id"),
@@ -204,9 +203,14 @@ def _compact_for_llm(tool_name: str, data: Any, is_error: bool) -> Any:
                     "eta_min": d.get("eta_minutes"),
                     "rating": d.get("rating"),
                 }
-                for d in (data.get("dishes") or [])[:6]
+                for d in (data.get("dishes") or [])[:4]
             ],
         }
+        if data.get("hint"):
+            compact_menu["hint"] = data["hint"]
+        if data.get("suggested_restaurant_ids"):
+            compact_menu["suggested_restaurant_ids"] = data["suggested_restaurant_ids"]
+        return compact_menu
 
     return data
 
@@ -285,6 +289,25 @@ def _filter_recommendations_for_display(
         if kw_matches:
             ranked = kw_matches
 
+    def _dedupe_diverse(items: list[dict[str, Any]], cap: int) -> list[dict[str, Any]]:
+        """Prefer distinct (restaurant_id, base_dish_name) cards before repeating variants."""
+        from app.services.catalog_service import base_dish_name
+
+        primary: list[dict[str, Any]] = []
+        overflow: list[dict[str, Any]] = []
+        seen_family: set[tuple[str, str]] = set()
+        for d in items:
+            key = (
+                str(d.get("restaurant_id") or ""),
+                base_dish_name(str(d.get("name") or "")).lower(),
+            )
+            if key not in seen_family:
+                seen_family.add(key)
+                primary.append(d)
+            else:
+                overflow.append(d)
+        return (primary + overflow)[:cap]
+
     if max_price is not None or max_eta is not None:
         strict = [
             d
@@ -296,18 +319,18 @@ def _filter_recommendations_for_display(
             )
         ]
         if strict:
-            return strict[:max_cards]
+            return _dedupe_diverse(strict, max_cards)
 
     if wants_mild:
         mild_only = [d for d in ranked if int(d.get("spice_level", 5)) <= 2]
         if mild_only:
-            return mild_only[:max_cards]
+            return _dedupe_diverse(mild_only, max_cards)
     elif wants_spicy:
         spicy_only = [d for d in ranked if int(d.get("spice_level", 0)) >= 3]
         if spicy_only:
-            return spicy_only[:max_cards]
+            return _dedupe_diverse(spicy_only, max_cards)
 
-    return ranked[:max_cards]
+    return _dedupe_diverse(ranked, max_cards)
 
 
 def _extract_ui_artifacts(
@@ -340,6 +363,70 @@ def _extract_ui_artifacts(
         order_data = data
 
     return cart_data, preview_data, order_data
+
+
+def _ground_reply_to_cards(
+    reply: str,
+    cards: list[dict[str, Any]],
+    user: User,
+) -> str:
+    """Deterministic code-level safety & consistency guard (fixes Release Blockers #3 & #4).
+
+    Ensures Genie's prose NEVER:
+    - falsely labels dairy/egg/nonveg dishes as "vegan"
+    - falsely labels non-Jain dishes as "Jain-friendly"
+    - lists completely different dishes from the recommendation cards shown below
+    """
+    if not cards or not reply:
+        return reply
+
+    from app.services.catalog_service import base_dish_name
+
+    lower = reply.lower()
+    has_dairy_or_egg = any(
+        ("dairy" in (c.get("allergens") or []))
+        or ("egg" in (c.get("allergens") or []))
+        or c.get("veg_type") != "veg"
+        for c in cards
+    )
+    has_non_jain = any(not c.get("jain_friendly") for c in cards)
+    false_vegan = "vegan" in lower and has_dairy_or_egg
+    false_jain = "jain" in lower and "comply" in lower and has_non_jain
+
+    card_bases = [base_dish_name(str(c.get("name") or "")).lower() for c in cards]
+    mentions_any_card = any(b and b in lower for b in card_bases)
+
+    if not (false_vegan or false_jain or not mentions_any_card):
+        return reply
+
+    bullets: list[str] = []
+    for c in cards:
+        name = c.get("name", "Dish")
+        rest = c.get("restaurant_name", "")
+        price = c.get("price_inr", "")
+        eta = c.get("eta_minutes")
+        allergens = c.get("allergens") or []
+        parts = [f"₹{price}"]
+        if eta is not None:
+            parts.append(f"{eta} mins")
+        if c.get("jain_friendly"):
+            parts.append("Jain-friendly")
+        if allergens:
+            parts.append(f"listed allergens: {', '.join(allergens)}")
+        bullets.append(f"- **{name}** ({rest}) — " + " • ".join(parts))
+
+    caveat = ""
+    if user.allergens:
+        caveat = (
+            f"\n\nFiltered against your listed allergen tags ({', '.join(user.allergens)}); "
+            "kitchen cross-contact is not verified in the dataset."
+        )
+    return (
+        "Here are the matching options shown in the cards below:\n\n"
+        + "\n".join(bullets)
+        + caveat
+        + "\n\nWhich one should I add to your cart?"
+    )
 
 
 async def stream_agent_turn(
@@ -455,14 +542,26 @@ async def stream_agent_turn(
                         is_err = True
                     else:
                         call_args = dict(tc.arguments)
+                        msg_lower = user_message.lower()
                         # Prevent LLM from silently dragging old ETA limits across unrelated turns.
-                        if tc.name == "search_restaurants" and "max_eta_minutes" in call_args:
-                            _, cur_eta = _extract_explicit_limits(user_message)
-                            if cur_eta is None and not any(
-                                w in user_message.lower()
-                                for w in ("min", "minute", "faster", "quick", "urgent", "eta")
+                        if tc.name == "search_restaurants":
+                            if "max_eta_minutes" in call_args:
+                                _, cur_eta = _extract_explicit_limits(user_message)
+                                if cur_eta is None and not any(
+                                    w in msg_lower
+                                    for w in ("min", "minute", "faster", "quick", "urgent", "eta")
+                                ):
+                                    call_args.pop("max_eta_minutes", None)
+                            # Route "spicy" queries to kitchens that actually serve spice >= 3.
+                            wants_mild = any(
+                                p in msg_lower for p in ("less spicy", "not spicy", "mild")
+                            )
+                            if (
+                                not call_args.get("query")
+                                and not wants_mild
+                                and ("spicy" in msg_lower or "hot" in msg_lower)
                             ):
-                                call_args.pop("max_eta_minutes", None)
+                                call_args["query"] = "spicy"
                         mcp_result = await mcp_session.call_tool(tc.name, call_args)
                         parsed_data, is_err = _parse_mcp_result(mcp_result)
 
@@ -541,6 +640,10 @@ async def stream_agent_turn(
 
     # Deduplicate and filter recommendations to top 3 crisp cards matching user limits.
     unique_recs = _filter_recommendations_for_display(recommendations, user_message, max_cards=3)
+
+    # Code-level grounding guard: prose must match rendered cards & never mislabel vegan/Jain.
+    if unique_recs and latest_preview is None and latest_order is None:
+        final_reply = _ground_reply_to_cards(final_reply, unique_recs, user)
 
     # Stream final text smoothly over SSE.
     for chunk in _chunk_text(final_reply):

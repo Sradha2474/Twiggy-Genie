@@ -176,6 +176,37 @@ async def get_menu(
             )
             payload = result.model_dump()
             payload["security_notice"] = UNTRUSTED_DATA_NOTICE
+            # Guide MCP clients & Genie directly to open kitchens that DO have matching safe dishes.
+            if payload["total_dishes"] == 0 and (
+                min_spice is not None or max_price_inr is not None or query
+            ):
+                alt = await catalog_service.search_dishes(
+                    session,
+                    user=user,
+                    query=query,
+                    diet=diet,
+                    exclude_allergens=exclude_allergens,
+                    max_price_inr=max_price_inr,
+                    min_spice=min_spice,
+                    max_spice=max_spice,
+                    open_only=True,
+                    respect_profile=respect_profile,
+                    limit=10,
+                )
+                seen_r: dict[str, str] = {}
+                for d in alt.dishes:
+                    if d.restaurant_id != restaurant_id and d.restaurant_id not in seen_r:
+                        seen_r[d.restaurant_id] = d.restaurant_name
+                    if len(seen_r) >= 4:
+                        break
+                if seen_r:
+                    labels = ", ".join(f"{rid} ({rname})" for rid, rname in seen_r.items())
+                    payload["hint"] = (
+                        f"0 matching dishes at {restaurant_id}, "
+                        f"but matching open safe dishes DO exist at: {labels}. "
+                        "Call get_menu on one of these restaurant_id values next."
+                    )
+                    payload["suggested_restaurant_ids"] = list(seen_r.keys())
             return payload
     except AppError as exc:
         _raise_tool_error(exc)
