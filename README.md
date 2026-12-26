@@ -1,4 +1,4 @@
-# Twiggy + Genie — AI Food Ordering Platform & Remote MCP Server
+# Twiggy + Genie - AI Food Ordering Platform & Remote MCP Server
 
 Twiggy is a production-oriented food ordering platform across 6 Indian cities (`Bengaluru`, `Mumbai`, `Delhi`, `Hyderabad`, `Chennai`, `Pune`) built with **FastAPI**, **PostgreSQL 16**, the official **Python MCP SDK (`mcp==2.4.1`)**, **Groq API**, and **React + TypeScript + Tailwind CSS v4**.
 
