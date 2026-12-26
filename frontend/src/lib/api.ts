@@ -81,6 +81,24 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
 }
 
 export const api = {
+  /** Lightweight unauthenticated health ping used to wake sleeping Render instances. */
+  wakeHealth: async (timeoutMs = 8000): Promise<boolean> => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    try {
+      const resp = await fetch(`${API_BASE}/health`, {
+        method: 'GET',
+        signal: controller.signal,
+        cache: 'no-store',
+      })
+      return resp.ok
+    } catch {
+      return false
+    } finally {
+      clearTimeout(timer)
+    }
+  },
+
   demoUsers: () => request<{ demo_users: DemoUserSummary[] }>('/api/auth/demo-users', {}, null),
 
   login: (email: string, password: string) =>

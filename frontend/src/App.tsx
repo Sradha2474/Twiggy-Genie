@@ -53,6 +53,7 @@ export default function App() {
   const [suggestedPrompts, setSuggestedPrompts] = useState<SuggestedPrompt[]>([])
   const [suggestionsNote, setSuggestionsNote] = useState<string>('')
   const [suggestionsLoading, setSuggestionsLoading] = useState<boolean>(false)
+  const [serverWaking, setServerWaking] = useState<boolean>(false)
 
   const [threads, setThreads] = useState<ConversationThread[]>(() => [newThread()])
   const [activeThreadId, setActiveThreadId] = useState<string>(() => threads[0]?.id || '')
@@ -180,6 +181,52 @@ export default function App() {
     setToast(msg)
     setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 4000)
   }
+
+  // Auto wake-up & keep-alive polling for Render free tier (starts immediately on site load)
+  useEffect(() => {
+    let cancelled = false
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let bannerTimer: ReturnType<typeof setTimeout> | undefined
+    let attempts = 0
+    const MAX_WAKE_ATTEMPTS = 15 // ~60s worst-case cold start
+
+    const wakeLoop = async () => {
+      if (cancelled) return
+      const ok = await api.wakeHealth(8000)
+      if (cancelled) return
+      if (ok) {
+        if (bannerTimer) clearTimeout(bannerTimer)
+        setServerWaking(false)
+        attempts = 0
+        return
+      }
+      attempts += 1
+      if (attempts <= MAX_WAKE_ATTEMPTS) {
+        setServerWaking(true)
+        retryTimer = setTimeout(wakeLoop, 4000)
+      }
+    }
+
+    // Show waking pill only if first health check takes > 1.5s (no flash on warm servers).
+    bannerTimer = setTimeout(() => {
+      if (!cancelled) setServerWaking(true)
+    }, 1500)
+    wakeLoop()
+
+    // Keep-alive ping every 10 mins while tab is visible so Render doesn't sleep mid-demo.
+    const keepAlive = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        api.wakeHealth(8000).catch(() => {})
+      }
+    }, 10 * 60 * 1000)
+
+    return () => {
+      cancelled = true
+      if (retryTimer) clearTimeout(retryTimer)
+      if (bannerTimer) clearTimeout(bannerTimer)
+      clearInterval(keepAlive)
+    }
+  }, [])
 
   useEffect(() => {
     const token = getStoredToken()
@@ -626,7 +673,20 @@ export default function App() {
         </div>
       )
     }
-    return <AuthModal onAuthenticated={handleAuthenticated} />
+    return (
+      <>
+        <AuthModal onAuthenticated={handleAuthenticated} />
+        {serverWaking && (
+          <div
+            role="status"
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#103D2D] text-white text-[12.5px] font-medium px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/15"
+          >
+            <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-[#F47A38] animate-spin" />
+            Waking up Twiggy server… (20–40s on first visit)
+          </div>
+        )}
+      </>
+    )
   }
 
   const activeOrderCount = orders.filter(
@@ -1575,6 +1635,17 @@ export default function App() {
           onConfirmSwitch={handleConfirmSwitch}
           onCancel={() => setMismatch(null)}
         />
+      )}
+
+      {/* Server wake-up pill (only visible while Render free tier cold-starts) */}
+      {serverWaking && (
+        <div
+          role="status"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#103D2D] text-white text-[12.5px] font-medium px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/15"
+        >
+          <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-[#F47A38] animate-spin" />
+          Waking up Twiggy server… (20–40s on first visit)
+        </div>
       )}
 
       {/* Toast */}
