@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  /* Twiggy Genie — Design Brief tokens (Section 2) */
+  --color-forest-green: #174D3A;
+  --color-primary: #174D3A;
+  --color-dark-green: #103D2D;
+  --color-forest-deep: #103D2D;
+  --color-tangerine: #F47A38;
+  --color-accent: #F47A38;
+  --color-warm-ivory: #FAF8F3;
+  --color-surface: #FAF8F3;
+  --color-surface-low: #FFFFFF;
+  --color-soft-cream: #F3EFE6;
+  --color-surface-container: #F3EFE6;
+  --color-surface-high: #EAE7DF;
+  --color-primary-container: #E7F0EC;
+  --color-on-primary-container: #103D2D;
+  --color-accent-container: #FFF0E6;
+  --color-on-accent-container: #8A360B;
+  --color-text-primary: #202722;
+  --color-text-secondary: #777D78;
+  --color-border: #EAE7DF;
+  --color-success: #26834A;
+  --color-warning: #D99A36;
+  --color-error: #C84B45;
+
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif-accent: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--color-warm-ivory);
+    color: var(--color-text-primary);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-accent {
+    font-family: var(--font-serif-accent);
+  }
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.material-symbols-outlined.filled {
+  font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes genieBounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes softRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.typing-dot {
+  animation: genieBounce 1.2s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.animate-rise {
+  animation: softRise 0.25s ease-out both;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #DFDCD3;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C9C5BA;
+}
