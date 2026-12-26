@@ -29,6 +29,10 @@ export class ApiError extends Error {
 }
 
 const TOKEN_KEY = 'twiggy_jwt_token'
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '').replace(
+  /\/+$/,
+  ''
+)
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
@@ -49,7 +53,7 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
     headers.set('Authorization', `Bearer ${activeToken}`)
   }
 
-  const resp = await fetch(path, { ...options, headers })
+  const resp = await fetch(`${API_BASE}${path}`, { ...options, headers })
   const text = await resp.text()
   let parsed: unknown = null
   if (text) {
@@ -292,7 +296,7 @@ export async function streamGenieChat(
     return
   }
 
-  const resp = await fetch('/api/chat/stream', {
+  const resp = await fetch(`${API_BASE}/api/chat/stream`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
