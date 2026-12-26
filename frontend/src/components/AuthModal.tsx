@@ -4,12 +4,13 @@ import type { DemoUserSummary, DietType, UserProfile } from '../types'
 
 interface Props {
   onAuthenticated: (token: string, user: UserProfile) => void
+  serverWaking?: boolean
 }
 
 const CITIES = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune', 'Bhubaneswar']
 const ALLERGENS = ['peanut', 'dairy', 'gluten', 'soy', 'tree_nut', 'egg', 'shellfish']
 
-export function AuthModal({ onAuthenticated }: Props) {
+export function AuthModal({ onAuthenticated, serverWaking = false }: Props) {
   const [mode, setMode] = useState<'demo' | 'login' | 'register'>('demo')
   const [demoUsers, setDemoUsers] = useState<DemoUserSummary[]>([])
   const [email, setEmail] = useState('')
@@ -24,11 +25,19 @@ export function AuthModal({ onAuthenticated }: Props) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Re-fetch demo users immediately once Render finishes waking up (no blank modal!).
+    if (serverWaking && demoUsers.length > 0) return
+    let active = true
     api
       .demoUsers()
-      .then((res) => setDemoUsers(res.demo_users))
+      .then((res) => {
+        if (active) setDemoUsers(res.demo_users)
+      })
       .catch(() => {})
-  }, [])
+    return () => {
+      active = false
+    }
+  }, [serverWaking])
 
   const toggleAllergen = (a: string) =>
     setAllergens((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]))
@@ -122,6 +131,19 @@ export function AuthModal({ onAuthenticated }: Props) {
             <p className="text-[12.5px] text-[#5A615C] mb-3">
               Pick a pre-seeded dietary profile to launch an isolated JWT-authenticated Genie session instantly:
             </p>
+            {demoUsers.length === 0 && (
+              <div className="space-y-2.5" aria-busy="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-[68px] rounded-xl bg-[#F3EFE6] border border-[#EAE7DF] animate-pulse"
+                  />
+                ))}
+                <p className="text-[11.5px] text-center text-[#777D78] pt-1">
+                  Connecting to Twiggy server…
+                </p>
+              </div>
+            )}
             {demoUsers.map((demo) => (
               <button
                 key={demo.email}

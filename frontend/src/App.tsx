@@ -675,7 +675,7 @@ export default function App() {
     }
     return (
       <>
-        <AuthModal onAuthenticated={handleAuthenticated} />
+        <AuthModal onAuthenticated={handleAuthenticated} serverWaking={serverWaking} />
         {serverWaking && (
           <div
             role="status"
